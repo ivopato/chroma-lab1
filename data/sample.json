@@ -1,0 +1,82 @@
+[
+    {
+        "content": "NoSQL databases are a broad category of database management systems that differ from traditional relational databases. Unlike relational databases, NoSQL databases do not require a fixed schema, and they are designed to scale horizontally across many servers. They are particularly well suited for handling large volumes of unstructured or semi-structured data. Common types of NoSQL databases include document stores, key-value stores, column-family stores, graph databases, and vector databases.",
+        "metadata": {"topic": "nosql", "subtopic": "overview"}
+    },
+    {
+        "content": "The CAP theorem states that a distributed database system can only guarantee two of the following three properties at the same time: Consistency (every read receives the most recent write), Availability (every request receives a response), and Partition Tolerance (the system continues to operate despite network partitions). This theorem is fundamental to understanding the trade-offs in NoSQL database design. Most NoSQL databases choose to sacrifice consistency in favor of availability and partition tolerance, which is known as eventual consistency.",
+        "metadata": {"topic": "nosql", "subtopic": "cap_theorem"}
+    },
+    {
+        "content": "Apache Cassandra is a wide-column NoSQL database designed for high availability and linear scalability with no single point of failure. It was originally developed at Facebook and is now an open-source Apache project. Cassandra uses a distributed architecture where data is spread across multiple nodes in a cluster. It is optimized for write-heavy workloads and can handle massive amounts of data across commodity hardware. Cassandra uses a query-first design philosophy, meaning the database schema is modeled around the queries the application needs to perform.",
+        "metadata": {"topic": "cassandra", "subtopic": "overview"}
+    },
+    {
+        "content": "Cassandra's data model is built around keyspaces, tables, partition keys, and clustering keys. A keyspace is similar to a database schema in relational systems. Tables in Cassandra are designed around specific query patterns rather than normalized entities. The primary key in Cassandra consists of a partition key that determines which node stores the data, and optional clustering keys that define the sort order within a partition. Denormalization is a common pattern in Cassandra — the same data is often stored in multiple tables to support different query patterns efficiently.",
+        "metadata": {"topic": "cassandra", "subtopic": "data_model"}
+    },
+    {
+        "content": "Cassandra Query Language (CQL) is the query language used to interact with Cassandra. It is syntactically similar to SQL but with important differences. In CQL, you cannot perform arbitrary joins or queries without specifying the partition key, because Cassandra needs to know which node to route the query to. Cassandra supports secondary indexes but their use is discouraged for high-cardinality columns. ALLOW FILTERING can be used to bypass partition key requirements but causes full cluster scans and should be avoided in production.",
+        "metadata": {"topic": "cassandra", "subtopic": "cql"}
+    },
+    {
+        "content": "MongoDB is a document-oriented NoSQL database that stores data as BSON documents, which are similar to JSON objects. Each document can have a different structure, making MongoDB schema-flexible. MongoDB organizes data into collections of documents, where each document has a unique identifier called _id. MongoDB supports rich query language including filtering, sorting, aggregation pipelines, and text search. It is well suited for applications that need to store complex, hierarchical data structures that would require many joins in a relational database.",
+        "metadata": {"topic": "mongodb", "subtopic": "overview"}
+    },
+    {
+        "content": "MongoDB indexes are data structures that store a small portion of the collection's data in an easy-to-traverse form. Without indexes, MongoDB must perform a full collection scan to find matching documents. MongoDB supports several index types including single field indexes, compound indexes, multikey indexes for arrays, text indexes for full-text search, and geospatial indexes. Indexes significantly improve query performance but add overhead to write operations since the index must be updated whenever a document is inserted, updated, or deleted.",
+        "metadata": {"topic": "mongodb", "subtopic": "indexes"}
+    },
+    {
+        "content": "MongoDB's aggregation pipeline is a framework for data aggregation that processes documents through a series of stages. Common pipeline stages include match for filtering documents, group for grouping and computing aggregate values, project for reshaping documents, sort for ordering results, and lookup for performing joins with other collections. The aggregation pipeline is a powerful tool for analytics and reporting directly within the database without moving data to an application layer.",
+        "metadata": {"topic": "mongodb", "subtopic": "aggregation"}
+    },
+    {
+        "content": "Dgraph is a native graph database that stores and queries data as a graph of nodes and edges. Unlike relational databases that simulate graphs with foreign keys and joins, Dgraph is designed from the ground up for graph traversal. In Dgraph, data is modeled using types and predicates. Nodes represent entities such as people or places, and edges represent relationships between them. The @reverse directive allows a relationship to be traversed in both directions without storing it twice.",
+        "metadata": {"topic": "dgraph", "subtopic": "overview"}
+    },
+    {
+        "content": "Dgraph uses a query language called DQL (Dgraph Query Language), which is inspired by GraphQL. Queries in Dgraph start from a root function that selects an initial set of nodes, then traverse edges to fetch related data in a single query. Unlike SQL joins, graph traversals in Dgraph are highly efficient because relationships are stored as direct references between nodes rather than computed at query time. Dgraph also supports GraphQL natively as an API layer on top of DQL.",
+        "metadata": {"topic": "dgraph", "subtopic": "dql"}
+    },
+    {
+        "content": "Graph databases excel at use cases where relationships between data are as important as the data itself. Common use cases include social networks, recommendation engines, fraud detection, knowledge graphs, and network infrastructure management. In a social network, finding all friends of friends is a simple two-hop traversal in a graph database but requires expensive self-joins in a relational database. The deeper the relationships you need to traverse, the greater the performance advantage of graph databases over relational databases.",
+        "metadata": {"topic": "graph_databases", "subtopic": "use_cases"}
+    },
+    {
+        "content": "ChromaDB is an open-source vector database designed for storing and querying vector embeddings. Vector embeddings are numerical representations of data such as text, images, or audio that capture semantic meaning in a high-dimensional space. ChromaDB is commonly used as the retrieval component in RAG (Retrieval-Augmented Generation) systems, where relevant documents are retrieved based on semantic similarity to a query and then provided as context to a language model. ChromaDB supports both local persistent storage and a client-server mode.",
+        "metadata": {"topic": "chromadb", "subtopic": "overview"}
+    },
+    {
+        "content": "Vector embeddings are dense numerical representations of data in a high-dimensional space where semantically similar items are placed close together. For example, the words king and queen will have similar embeddings because they appear in similar contexts. Embeddings are generated by machine learning models such as SentenceTransformers. The similarity between two embeddings is typically measured using cosine similarity or Euclidean distance. ChromaDB uses these similarity measures to find the most relevant documents for a given query.",
+        "metadata": {"topic": "chromadb", "subtopic": "embeddings"}
+    },
+    {
+        "content": "Retrieval-Augmented Generation (RAG) is a technique that combines information retrieval with text generation to produce more accurate and grounded responses from language models. The RAG pipeline has two main steps: first, relevant documents are retrieved from a knowledge base using vector similarity search; second, the retrieved documents are provided as context to a language model which generates an answer based on that context. RAG reduces hallucinations in language models by grounding responses in actual documents rather than relying solely on the model's training data.",
+        "metadata": {"topic": "rag", "subtopic": "overview"}
+    },
+    {
+        "content": "The SentenceTransformers library provides pre-trained models for generating sentence and document embeddings. The all-MiniLM-L6-v2 model is a popular lightweight model that produces 384-dimensional embeddings and runs efficiently on CPU. It is trained using contrastive learning to place semantically similar sentences close together in the embedding space. SentenceTransformers are used in the first step of a RAG pipeline to embed both the documents in the knowledge base and the incoming user query, so that similar content can be found using vector similarity search.",
+        "metadata": {"topic": "rag", "subtopic": "sentence_transformers"}
+    },
+    {
+        "content": "Flan-T5 is a family of instruction-tuned language models developed by Google. Unlike base language models such as GPT-2 that simply predict the next token, Flan-T5 models are fine-tuned on a large collection of instruction-following tasks and can understand prompts like 'Answer the following question based on the context'. Flan-T5-small has approximately 80 million parameters and can run efficiently on CPU, making it suitable for local development and teaching environments where GPU access is limited.",
+        "metadata": {"topic": "rag", "subtopic": "flan_t5"}
+    },
+    {
+        "content": "Horizontal scaling, also called scaling out, means adding more machines to a system to handle increased load. Most NoSQL databases are designed to scale horizontally by distributing data across multiple nodes. This contrasts with vertical scaling, or scaling up, which means upgrading existing machines with more CPU, RAM, or storage. Horizontal scaling is more cost-effective at large scale but introduces complexity around data distribution, consistency, and fault tolerance. Cassandra, MongoDB, and most other NoSQL databases use consistent hashing or sharding to distribute data across nodes.",
+        "metadata": {"topic": "nosql", "subtopic": "scaling"}
+    },
+    {
+        "content": "Eventual consistency is a consistency model used by many distributed NoSQL databases where updates to a data item will eventually propagate to all replicas, but reads may return stale data in the short term. This is a weaker guarantee than strong consistency where every read always returns the most recent write. Systems like Cassandra use eventual consistency by default to maximize availability and performance. Developers must design applications to tolerate reading slightly outdated data, for example by using timestamps to resolve conflicts.",
+        "metadata": {"topic": "nosql", "subtopic": "consistency"}
+    },
+    {
+        "content": "A REST API (Representational State Transfer) is an architectural style for building web services that uses standard HTTP methods. GET retrieves data, POST creates new resources, PUT updates existing resources, and DELETE removes resources. REST APIs are stateless, meaning each request contains all the information needed to process it. In this course, all database interactions are exposed through a REST API built with Falcon, a lightweight Python web framework. This allows the CLI client to communicate with the database through HTTP requests without directly connecting to the database.",
+        "metadata": {"topic": "architecture", "subtopic": "rest_api"}
+    },
+    {
+        "content": "Data modeling in NoSQL databases is fundamentally different from relational database design. In relational databases, you normalize data to reduce redundancy and then use joins at query time to reassemble related data. In NoSQL databases, the approach is reversed: you start with the application queries and design your data structures around them. Denormalization and data duplication are acceptable and often necessary to achieve the query patterns and performance characteristics your application requires. This is especially true in Cassandra where joins are not supported.",
+        "metadata": {"topic": "nosql", "subtopic": "data_modeling"}
+    }
+]

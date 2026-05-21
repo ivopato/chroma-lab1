@@ -1,5 +1,9 @@
+# Server dependencies
 chromadb
-transformers
 sentence-transformers
+transformers
 falcon
 uvicorn
+
+# Client dependencies
+requests
