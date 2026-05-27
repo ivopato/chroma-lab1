@@ -13,7 +13,7 @@ A sample knowledge base application demonstrating ChromaDB vector database patte
 ```
 
 - **Client**: CLI tool that makes HTTP requests to the API
-- **Server**: REST API (Falcon) with embedded ChromaDB, SentenceTransformer, and flan-t5-small
+- **Server**: REST API (Falcon) with embedded ChromaDB, SentenceTransformer, and flan-t5-base
 - **Database**: ChromaDB using local persistent storage
 
 ## Project Structure
@@ -21,7 +21,9 @@ A sample knowledge base application demonstrating ChromaDB vector database patte
 ```
 iteso-bdnr-chromadb-sample/
 ├── server/
-│   └── app.py              # Falcon application with RAG
+│   ├── app.py              # Falcon application and routes
+│   ├── resources.py        # REST endpoint handlers
+│   └── model.py            # ChromaDB operations and ML models (ChromaStore)
 ├── client/
 │   └── cli.py              # Command-line interface
 ├── data/
@@ -66,7 +68,7 @@ uvicorn app:app --reload --port 8001
 ```
 [1/3] Connecting to ChromaDB...
 [2/3] Loading embedding model (all-MiniLM-L6-v2)...
-[3/3] Loading generation model (flan-t5-small)...
+[3/3] Loading generation model (flan-t5-base)...
 Server is ready — you can now send requests
 ```
 
@@ -130,12 +132,12 @@ python cli.py query --query "What is eventual consistency?"
 Upload:  document → SentenceTransformer → embedding → ChromaDB
 Query:   question → SentenceTransformer → embedding → similarity search → top 3 docs
                                                                               ↓
-                                                              flan-t5-small → answer
+                                                              flan-t5-base → answer
 ```
 
 1. **Upload**: Documents are embedded using SentenceTransformer and stored in ChromaDB
 2. **Query**: The question is embedded and the 3 most semantically similar documents are retrieved
-3. **Generate**: Retrieved context + question are passed to flan-t5-small which generates a grounded answer
+3. **Generate**: Retrieved context + question are passed to flan-t5-base which generates a grounded answer
 
 ## Sample Data Format
 
@@ -203,7 +205,7 @@ python chromadb_docker.py
 
 **"Cannot connect to API"** — wait for `Server is ready` in the server terminal before sending requests
 
-**"Model download taking long"** — first run downloads ~390MB (~90MB embedding + ~300MB flan-t5-small), only happens once
+**"Model download taking long"** — first run downloads ~1.1GB (~90MB embedding + ~990MB flan-t5-base), only happens once
 
 **"Out of memory"** — ML models require ~2GB RAM, close other applications if needed
 
