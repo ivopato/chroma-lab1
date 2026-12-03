@@ -7,3 +7,4 @@ uvicorn
 
 # Client dependencies
 requests
+anthropic

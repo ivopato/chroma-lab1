@@ -126,6 +126,25 @@ python cli.py query --query "How does Dgraph store relationships?"
 python cli.py query --query "What is eventual consistency?"
 ```
 
+## Recomendador de horario (oferta.csv)
+
+```bash
+# Cargar la oferta de asignaturas (cada grupo = 1 documento con embedding + metadatos)
+python cli.py upload --file ../data/oferta.csv
+
+# Probar get
+python cli.py list
+python cli.py get --id <doc-id>
+
+# Preguntar (top_k, modelo y filtro de modalidad opcionales)
+python cli.py query -q "Quiero Comunicacion oral y escrita los sabados" -k 5 --modalidad "En linea"
+python cli.py query -q "Arma mi horario con Bases de datos no relacionales y Redes, solo en la tarde" -k 15 --model claude
+```
+
+- `--top-k / -k`: cuantos grupos recuperar de ChromaDB (default 5)
+- `--model / -m`: `local` (flan-t5-base) o `claude` (requiere `ANTHROPIC_API_KEY` en la terminal del servidor)
+- `--modalidad`: `Presencial`, `En linea` o `Mixta`
+
 ## How RAG Works
 
 ```

@@ -3,6 +3,7 @@
 CLI client for the ChromaDB Knowledge Base REST API.
 """
 import argparse
+import csv
 import json
 import os
 import sys
@@ -56,22 +57,74 @@ def status():
         sys.exit(1)
 
 
+def csv_row_to_document(row):
+    """Convierte un renglon de oferta.csv en un texto (para el embedding) y sus metadatos."""
+    # Revisamos los salones de cada sesion: todos "EN LINEA" = en linea,
+    # algunos = mixta (hibrida), ninguno = presencial
+    salones = [s.strip().upper() for s in row["salones"].split("|")]
+    en_linea = [s == "EN LINEA" for s in salones]
+    if all(en_linea):
+        modalidad = "En linea"
+    elif any(en_linea):
+        modalidad = "Mixta"
+    else:
+        modalidad = "Presencial"
+
+    # Texto descriptivo: esto es lo que se convierte en embedding
+    content = (
+        f"Materia: {row['asignatura']} ({row['codigo']}). "
+        f"Area: {row['area']}. Grupo: {row['grupo']}. "
+        f"Profesor: {row['profesor']}. Creditos: {row['creditos']}. "
+        f"Dias: {row['dias']}. Horario: {row['horarios']}. "
+        f"Modalidad: {modalidad}. Salon: {row['salones']}. Idioma: {row['idioma']}. "
+        f"Periodo: {row['periodo']}."
+    )
+
+    # Metadatos para poder filtrar en ChromaDB
+    metadata = {
+        "codigo": row["codigo"],
+        "asignatura": row["asignatura"],
+        "grupo": row["grupo"],
+        "profesor": row["profesor"],
+        "dias": row["dias"],
+        "modalidad": modalidad,
+    }
+    return content, metadata
+
+
+def load_csv(file_path):
+    """Lee el CSV de la oferta y regresa listas de contenidos y metadatos."""
+    contents, metadatas = [], []
+    # utf-8-sig quita el BOM que trae el archivo al inicio
+    with open(file_path, 'r', encoding='utf-8-sig') as f:
+        for row in csv.DictReader(f):
+            content, metadata = csv_row_to_document(row)
+            contents.append(content)
+            metadatas.append(metadata)
+    return contents, metadatas
+
+
 def upload_documents(file_path):
-    """Upload documents from JSON file."""
+    """Upload documents from JSON or CSV file."""
     if not os.path.exists(file_path):
         print_error(f"File not found: {file_path}")
         sys.exit(1)
 
     try:
-        with open(file_path, 'r') as f:
-            documents = json.load(f)
+        # Soportamos CSV (oferta de asignaturas) y JSON (formato original)
+        if file_path.lower().endswith('.csv'):
+            contents, metadatas = load_csv(file_path)
+        else:
+            with open(file_path, 'r') as f:
+                documents = json.load(f)
+            contents = [doc["content"] for doc in documents]
+            metadatas = [doc.get("metadata") for doc in documents]
 
-        contents = [doc["content"] for doc in documents]
-
+        print(f"Uploading {len(contents)} documents (this may take a moment)...")
         response = requests.post(
             f"{API_URL}/knowledge",
-            json={"contents": contents},
-            timeout=60
+            json={"contents": contents, "metadatas": metadatas},
+            timeout=600  # generar embeddings de ~600 documentos tarda un poco
         )
 
         if response.ok:
@@ -125,6 +178,7 @@ def get_document(doc_id):
             doc = response.json()
             print(f"ID:      {doc.get('id', '')}")
             print(f"Content: {doc.get('content', '')}")
+            print(f"Metadata: {doc.get('metadata')}")
         elif response.status_code == 404:
             print_error("Document not found")
         else:
@@ -134,20 +188,26 @@ def get_document(doc_id):
         sys.exit(1)
 
 
-def query_knowledge(query_text):
+def query_knowledge(query_text, top_k=5, model="local", modalidad=None):
     """Query the knowledge base."""
     try:
+        payload = {"query": query_text, "top_k": top_k, "model": model}
+        if modalidad:
+            payload["modalidad"] = modalidad
+
         response = requests.post(
             f"{API_URL}/query",
-            json={"query": query_text},
-            timeout=60
+            json=payload,
+            timeout=300  # Claude puede tardar mas que el modelo local
         )
 
         if response.ok:
             data = response.json()
             print(f"Query:   {data.get('query', '')}")
-            print(f"\nContext: {data.get('context', 'None')[:200]}...")
-            print(f"\nAnswer:  {data.get('answer', 'No answer')}")
+            print(f"Model:   {data.get('model')}   top_k: {data.get('top_k')}")
+            # Mostramos todos los grupos recuperados (el contexto)
+            print(f"\nContext (documentos recuperados):\n{data.get('context', 'None')}")
+            print(f"\nAnswer:\n{data.get('answer', 'No answer')}")
         else:
             print_error(f"Query failed: {response.text}")
     except requests.exceptions.ConnectionError:
@@ -162,10 +222,10 @@ def main():
         epilog="""
 Examples:
   python cli.py status                              # Check API health
-  python cli.py upload --file ../data/sample.json   # Upload documents
+  python cli.py upload --file ../data/oferta.csv    # Upload course offering (CSV)
   python cli.py list                                # List all documents
   python cli.py get --id <doc-id>                   # Get a specific document
-  python cli.py query --query "What is Python?"    # Query the knowledge base
+  python cli.py query -q "Materias en linea los sabados" -k 10 --model claude
         """
     )
 
@@ -191,6 +251,12 @@ Examples:
     # Query command
     query_parser = subparsers.add_parser('query', help='Query the knowledge base')
     query_parser.add_argument('--query', '-q', required=True, help='Query text')
+    # Cuantos documentos recuperar de ChromaDB
+    query_parser.add_argument('--top-k', '-k', type=int, default=5, help='Number of documents to retrieve')
+    # Modelo que genera la respuesta: local (flan-t5) o claude (API comercial)
+    query_parser.add_argument('--model', '-m', choices=['local', 'claude'], default='local', help='Generation model')
+    # Filtro opcional por modalidad
+    query_parser.add_argument('--modalidad', choices=['Presencial', 'En linea', 'Mixta'], help='Filter by modality')
 
     args = parser.parse_args()
 
@@ -205,7 +271,7 @@ Examples:
     elif args.command == 'get':
         get_document(args.id)
     elif args.command == 'query':
-        query_knowledge(args.query)
+        query_knowledge(args.query, args.top_k, args.model, args.modalidad)
 
 
 if __name__ == '__main__':

@@ -75,7 +75,12 @@ class QueryResource:
                 resp.status = falcon.HTTP_400
                 return
 
-            result = self.store.rag_query(query)
+            # Parametros opcionales: top_k, modelo y modalidad
+            top_k = int(body.get("top_k", 5))
+            model = body.get("model", "local")
+            modalidad = body.get("modalidad")
+
+            result = self.store.rag_query(query, n_results=top_k, model=model, modalidad=modalidad)
             resp.media = result
             log.info(f"Query processed: '{query[:50]}'")
         except Exception as e:
@@ -104,12 +109,14 @@ class KnowledgeResource:
         try:
             body = await req.get_media()
             contents = body.get("contents", [])
+            # Metadatos opcionales (uno por documento)
+            metadatas = body.get("metadatas")
             if not contents:
                 resp.media = {"error": "No contents provided."}
                 resp.status = falcon.HTTP_400
                 return
 
-            result = self.store.add_documents(contents)
+            result = self.store.add_documents(contents, metadatas)
             resp.media = {"status": "success", **result}
             log.info(f"Documents uploaded: {result['added']} added, {result['skipped']} skipped")
         except Exception as e:

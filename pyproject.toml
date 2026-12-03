@@ -1,0 +1,22 @@
+[project]
+name = "iteso-bdnr-chromadb-sample"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "anthropic>=2.16.0",
+    "chromadb>=1.5.9",
+    "falcon>=4.4.0",
+    "requests>=2.34.2",
+    "sentence-transformers>=6.3.0",
+    "transformers>=5.25.1",
+    "uvicorn>=0.55.0",
+]
+
+[project.scripts]
+iteso-bdnr-chromadb-sample = "iteso_bdnr_chromadb_sample:main"
+
+[build-system]
+requires = ["uv_build>=0.13.5,<0.14.0"]
+build-backend = "uv_build"
